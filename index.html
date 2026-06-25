@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HH AI Recruiter</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --bg: #0b0d12;
+  --surface: #13151c;
+  --surface2: #1a1d28;
+  --border: #1f2235;
+  --border2: #2a2d42;
+  --accent: #7c6dfa;
+  --accent-glow: rgba(124,109,250,0.18);
+  --accent-dim: rgba(124,109,250,0.1);
+  --green: #3ddc84;
+  --green-dim: rgba(61,220,132,0.1);
+  --red: #ff6b6b;
+  --red-dim: rgba(255,107,107,0.1);
+  --yellow: #f0a500;
+  --text: #e2e4f0;
+  --muted: #5a5f7a;
+  --muted2: #8890b0;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#lock-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.lock-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 2.5rem 2.2rem;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.lock-icon { font-size: 2rem; text-align: center; }
+.lock-title { text-align: center; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.lock-sub { text-align: center; font-size: 0.83rem; color: var(--muted2); margin-top: -0.8rem; }
+
+.input-wrap { display: flex; flex-direction: column; gap: 0.4rem; }
+.input-wrap label { font-size: 0.78rem; font-weight: 600; color: var(--muted2); letter-spacing: 0.04em; text-transform: uppercase; }
+
+input, select {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 0.45rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.92rem;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+input.error { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-dim); }
+
+.lock-error {
+  background: var(--red-dim);
+  border: 1px solid rgba(255,107,107,0.25);
+  border-radius: 0.4rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.82rem;
+  color: var(--red);
+  display: none;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 0.45rem; padding: 0.7rem 1.3rem; border-radius: 0.45rem;
+  font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 600;
+  border: none; cursor: pointer; transition: opacity 0.15s, transform 0.1s; width: 100%;
+}
+.btn:hover { opacity: 0.88; }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 20px var(--accent-glow); }
+.btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--muted2); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+#app {
+  display: none; flex: 1; flex-direction: column;
+  max-width: 680px; margin: 0 auto; width: 100%;
+  padding: 2rem 1.5rem 3rem; gap: 1.5rem;
+}
+
+.topbar { display: flex; align-items: center; justify-content: space-between; }
+.topbar-left { display: flex; flex-direction: column; gap: 0.1rem; }
+.app-title { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.app-title span { color: var(--accent); }
+.app-sub { font-size: 0.78rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.topbar-actions { display: flex; gap: 0.5rem; align-items: center; }
+
+.icon-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 0.4rem; padding: 0.45rem 0.7rem; color: var(--muted2);
+  cursor: pointer; transition: all 0.15s;
+  display: flex; align-items: center; gap: 0.3rem;
+  font-family: 'Space Grotesk', sans-serif; font-size: 0.8rem; font-weight: 500;
+}
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 0.75rem; padding: 1.4rem 1.5rem;
+  display: flex; flex-direction: column; gap: 1.1rem;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; }
+.card-title {
+  font-size: 0.85rem; font-weight: 700; color: var(--muted2);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 0.35rem; }
+.field label { font-size: 0.75rem; font-weight: 600; color: var(--muted2); letter-spacing: 0.04em; text-transform: uppercase; }
+select option { background: var(--surface2); }
+
+.slider-row { display: flex; align-items: center; gap: 0.75rem; }
+input[type=range] {
+  -webkit-appearance: none; background: var(--surface2);
+  border: none; box-shadow: none; height: 4px; border-radius: 2px; flex: 1; padding: 0;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); cursor: pointer; box-shadow: 0 0 0 3px var(--accent-dim);
+}
+input[type=range]:focus { box-shadow: none; }
+.slider-val {
+  background: var(--accent-dim); border: 1px solid rgba(124,109,250,0.25);
+  border-radius: 0.35rem; padding: 0.2rem 0.6rem;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600;
+  color: var(--accent); min-width: 2.5rem; text-align: center;
+}
+
+.run-btn { background: var(--accent); color: #fff; box-shadow: 0 4px 24px var(--accent-glow); font-size: 1rem; padding: 0.85rem; }
+
+#status-card { display: none; }
+.status-body { display: flex; align-items: flex-start; gap: 0.9rem; }
+.status-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+.status-text { flex: 1; }
+.status-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.2rem; }
+.status-detail { font-size: 0.82rem; color: var(--muted2); font-family: 'JetBrains Mono', monospace; line-height: 1.5; white-space: pre-line; }
+.status-running .status-title { color: var(--yellow); }
+.status-success .status-title { color: var(--green); }
+.status-error .status-title { color: var(--red); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  display: inline-block; width: 1.1rem; height: 1.1rem;
+  border: 2px solid rgba(240,165,0,0.25); border-top-color: var(--yellow);
+  border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle;
+}
+
+.history-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 220px; overflow-y: auto; }
+.history-item { display: flex; align-items: center; gap: 0.7rem; padding: 0.55rem 0.75rem; background: var(--surface2); border-radius: 0.4rem; font-size: 0.8rem; }
+.history-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-ok { background: var(--green); }
+.dot-err { background: var(--red); }
+.history-query { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-meta { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; flex-shrink: 0; }
+.empty-history { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 1rem 0; }
+
+#modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+  z-index: 100; align-items: center; justify-content: center; padding: 1.5rem;
+}
+#modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 0.85rem; padding: 1.8rem; width: 100%; max-width: 440px;
+  display: flex; flex-direction: column; gap: 1.2rem;
+}
+.modal-title { font-size: 1rem; font-weight: 700; }
+.modal-note {
+  font-size: 0.8rem; color: var(--muted2);
+  background: var(--green-dim); border: 1px solid rgba(61,220,132,0.15);
+  border-radius: 0.4rem; padding: 0.6rem 0.8rem;
+}
+.modal-actions { display: flex; gap: 0.6rem; }
+.modal-actions .btn { flex: 1; }
+
+footer {
+  border-top: 1px solid var(--border);
+  text-align: center; padding: 1rem;
+  color: var(--muted); font-size: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+}
+footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lock-screen">
+  <div class="lock-card">
+    <div class="lock-icon">🔐</div>
+    <div>
+      <div class="lock-title">HH AI Recruiter</div>
+      <div class="lock-sub">Enter your access token to continue</div>
+    </div>
+    <div class="input-wrap">
+      <label>Access Token</label>
+      <input type="password" id="token-input" placeholder="Paste your token here" autocomplete="off"/>
+    </div>
+    <div class="lock-error" id="lock-error">Incorrect token. Please try again.</div>
+    <button class="btn btn-primary" onclick="unlock()">Unlock →</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="app-title">HH <span>AI Recruiter</span></div>
+      <div class="app-sub">hh.ru → Groq AI → Telegram</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="openModal()">⚙ Config</button>
+      <button class="icon-btn" onclick="logout()">↩ Lock</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔍 Search Parameters</div>
+    <div class="form-grid">
+      <div class="field full">
+        <label>Job Query</label>
+        <input type="text" id="query" placeholder="e.g. project manager" value="project manager"/>
+      </div>
+      <div class="field">
+        <label>City (Russian)</label>
+        <input type="text" id="city" placeholder="e.g. Москва"/>
+      </div>
+      <div class="field">
+        <label>Results Limit</label>
+        <select id="limit">
+          <option value="10">10 vacancies</option>
+          <option value="20" selected>20 vacancies</option>
+          <option value="30">30 vacancies</option>
+          <option value="50">50 vacancies</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Work Format</label>
+        <select id="work_format">
+          <option value="">Any</option>
+          <option value="remote" selected>Remote only</option>
+          <option value="hybrid">Hybrid</option>
+          <option value="office">Office</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Min Score to Notify (Telegram threshold)</label>
+      <div class="slider-row">
+        <input type="range" id="score_threshold" min="1" max="10" value="7"
+          oninput="document.getElementById('score-val').textContent = this.value"/>
+        <div class="slider-val" id="score-val">7</div>
+      </div>
+    </div>
+    <button class="btn run-btn" id="run-btn" onclick="runSearch()">▶ Run Search</button>
+  </div>
+
+  <div class="card" id="status-card">
+    <div class="card-title">📡 Status</div>
+    <div class="status-body" id="status-body">
+      <div class="status-icon" id="status-icon">⏳</div>
+      <div class="status-text">
+        <div class="status-title" id="status-title">Starting…</div>
+        <div class="status-detail" id="status-detail"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">📋 Run History</div>
+      <button class="icon-btn" onclick="clearHistory()">Clear</button>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="empty-history">No runs yet — hit Run Search to start.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIG MODAL -->
+<div id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-title">⚙️ Configuration</div>
+    <div class="modal-note">Saved in your browser only. Never share this page with the webhook URL visible.</div>
+    <div class="field">
+      <label>Make Webhook URL</label>
+      <input type="text" id="cfg-webhook" placeholder="https://hook.eu1.make.com/..."/>
+    </div>
+    <div class="field">
+      <label>Access Token (lock screen password)</label>
+      <input type="text" id="cfg-token" placeholder="Set a secret token"/>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveConfig()">Save</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  built by <a href="https://t.me/eva_ssk">@eva_ssk</a> · powered by Make + Groq
+</footer>
+
+<script>
+// ── DEFAULTS (optionally pre-fill before sharing) ─────────────────
+const DEFAULT_WEBHOOK = '';
+const DEFAULT_TOKEN   = '';
+// ─────────────────────────────────────────────────────────────────
+
+const S_WEBHOOK  = 'hhrecruiter_webhook';
+const S_TOKEN    = 'hhrecruiter_token';
+const S_HISTORY  = 'hhrecruiter_history';
+const S_UNLOCKED = 'hhrecruiter_unlocked';
+
+function getWebhook() { return localStorage.getItem(S_WEBHOOK) || DEFAULT_WEBHOOK; }
+function getToken()   { return localStorage.getItem(S_TOKEN)   || DEFAULT_TOKEN; }
+function getHistory() { try { return JSON.parse(localStorage.getItem(S_HISTORY)) || []; } catch { return []; } }
+function saveHistory(h) { localStorage.setItem(S_HISTORY, JSON.stringify(h)); }
+
+function unlock() {
+  const val = document.getElementById('token-input').value.trim();
+  const tok  = getToken();
+  if (!tok) { showApp(); openModal(); return; }
+  if (val === tok) {
+    localStorage.setItem(S_UNLOCKED, '1');
+    showApp();
+  } else {
+    const inp = document.getElementById('token-input');
+    const err = document.getElementById('lock-error');
+    inp.classList.add('error');
+    err.style.display = 'block';
+    setTimeout(() => { inp.classList.remove('error'); err.style.display = 'none'; }, 2500);
+  }
+}
+
+function showApp() {
+  document.getElementById('lock-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+  renderHistory();
+}
+
+function logout() {
+  localStorage.removeItem(S_UNLOCKED);
+  document.getElementById('lock-screen').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('token-input').value = '';
+}
+
+window.addEventListener('load', () => {
+  if (localStorage.getItem(S_UNLOCKED) === '1' && getToken()) showApp();
+});
+
+document.getElementById('token-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') unlock();
+});
+
+async function runSearch() {
+  const webhook = getWebhook();
+  if (!webhook) { alert('No webhook URL set. Open ⚙ Config and paste your Make webhook URL.'); return; }
+
+  const params = {
+    query:           document.getElementById('query').value.trim() || 'project manager',
+    city:            document.getElementById('city').value.trim(),
+    limit:           parseInt(document.getElementById('limit').value),
+    work_format:     document.getElementById('work_format').value,
+    score_threshold: parseInt(document.getElementById('score_threshold').value),
+  };
+
+  if (!params.query) { alert('Please enter a job query.'); return; }
+
+  const btn = document.getElementById('run-btn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Sending…';
+
+  showStatus('running',
+    '<span class="spinner"></span> Sending to Make…',
+    `query: "${params.query}" · limit: ${params.limit} · format: ${params.work_format || 'any'}`
+  );
+
+  const t0 = Date.now();
+
+  try {
+    await fetch(webhook, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+      mode: 'no-cors',
+    });
+
+    const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+    showStatus('success',
+      '✅ Sent to Make successfully',
+      `Make received the request in ${elapsed}s.\nResults will appear in your Google Sheet and Telegram shortly.`
+    );
+    addHistory({ ok: true, query: params.query, limit: params.limit, format: params.work_format || 'any', time: new Date().toLocaleString() });
+
+  } catch (err) {
+    showStatus('error', '❌ Failed to reach Make', `Error: ${err.message}\nCheck your webhook URL in ⚙ Config.`);
+    addHistory({ ok: false, query: params.query, time: new Date().toLocaleString() });
+  }
+
+  btn.disabled = false;
+  btn.textContent = '▶ Run Search';
+}
+
+function showStatus(type, title, detail) {
+  const card = document.getElementById('status-card');
+  card.style.display = 'flex';
+  document.getElementById('status-body').className = 'status-body status-' + type;
+  document.getElementById('status-title').innerHTML  = title;
+  document.getElementById('status-detail').textContent = detail;
+}
+
+function addHistory(entry) {
+  const h = getHistory();
+  h.unshift(entry);
+  if (h.length > 20) h.pop();
+  saveHistory(h);
+  renderHistory();
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  const h = getHistory();
+  if (!h.length) { list.innerHTML = '<div class="empty-history">No runs yet — hit Run Search to start.</div>'; return; }
+  list.innerHTML = h.map(item => `
+    <div class="history-item">
+      <div class="history-dot ${item.ok ? 'dot-ok' : 'dot-err'}"></div>
+      <div class="history-query">${item.query}${item.format && item.format !== 'any' ? ' · ' + item.format : ''}${item.limit ? ' · ' + item.limit : ''}</div>
+      <div class="history-meta">${item.time}</div>
+    </div>
+  `).join('');
+}
+
+function clearHistory() {
+  localStorage.removeItem(S_HISTORY);
+  renderHistory();
+}
+
+function openModal() {
+  document.getElementById('cfg-webhook').value = getWebhook();
+  document.getElementById('cfg-token').value   = getToken();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('modal-overlay')) closeModal(); }
+
+function saveConfig() {
+  const wh  = document.getElementById('cfg-webhook').value.trim();
+  const tok = document.getElementById('cfg-token').value.trim();
+  if (wh)  localStorage.setItem(S_WEBHOOK, wh);
+  if (tok) localStorage.setItem(S_TOKEN, tok);
+  closeModal();
+}
+</script>
+</body>
+</html>
